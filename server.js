@@ -2928,9 +2928,35 @@ app.post('/v1/chat/completions', async (req, res) => {
         await ensureMcpDiscovered();
         const toolDefs = buildExecutableToolDefs();
 
+        const id = 'chatcmpl_' + Math.random().toString(36).slice(2, 12);
+        const chunk = (delta, finish) => ({
+            id,
+            object: 'chat.completion.chunk',
+            created: Math.floor(Date.now() / 1000),
+            model: model || config.modelName,
+            choices: [{ index: 0, delta, finish_reason: finish ?? null }],
+        });
+        // LIVE PROGRESS: open the stream BEFORE the turn and emit progress frames as they
+        // happen. Opening it only after the turn (the old behaviour) left the caller with
+        // no output at all — no tool calls, no narration — so a working turn looked frozen.
+        const streamProgress = (evt) => {
+            try {
+                let content = '';
+                if (evt.type === 'tool') content = '\u{1F527} ' + evt.name + ' ' + argsSummary(evt.name, evt.args ?? {});
+                else content = String(evt.text ?? '');
+                if (content) res.write('data: ' + JSON.stringify(chunk({ content })) + '\n\n');
+            } catch (_) { /* a closed socket must not kill the turn */ }
+        };
+        if (wantsStream) {
+            res.setHeader('Content-Type', 'text/event-stream');
+            res.setHeader('Cache-Control', 'no-cache');
+            res.setHeader('Connection', 'keep-alive');
+            res.flushHeaders?.();
+            res.write('data: ' + JSON.stringify(chunk({ role: 'assistant', content: '' })) + '\n\n');
+        }
         const turnOpts = { history: historyTranscript(messages) };
         const text = await enqueue(() =>
-            handleRequest(systemText, prompt, toolDefs, undefined, undefined, turnOpts)
+            handleRequest(systemText, prompt, toolDefs, wantsStream ? streamProgress : undefined, undefined, turnOpts)
         );
         if (turnOpts.threadReset) res.set('X-Harness-Thread-Reset', '1');
         res.set('X-Harness-Usage-Estimated', 'chars/4');
@@ -2958,20 +2984,9 @@ app.post('/v1/chat/completions', async (req, res) => {
         if (RATE_LIMIT.enabled()) RATE_LIMIT.clearCooldown(process.env.WEBCHAT_ACCOUNT || process.env.PORT);
 
         if (wantsStream) {
-            res.setHeader('Content-Type', 'text/event-stream');
-            res.setHeader('Cache-Control', 'no-cache');
-            res.setHeader('Connection', 'keep-alive');
-            res.flushHeaders?.();
-            const id = 'chatcmpl_' + Math.random().toString(36).slice(2, 12);
-            const chunk = (delta, finish) => ({
-                id,
-                object: 'chat.completion.chunk',
-                created: Math.floor(Date.now() / 1000),
-                model: model || config.modelName,
-                choices: [{ index: 0, delta, finish_reason: finish ?? null }],
-            });
-            res.write(`data: ${JSON.stringify(chunk({ role: 'assistant', content: '' }))}\n\n`);
-            // Chunked so a client's stream parser sees progress on a long answer.
+            // The stream, its headers, the role frame and the shared id/chunk were set up
+            // BEFORE the turn (see above), so the progress frames and this final answer
+            // belong to one stream. Do not re-send headers here.
             for (let i = 0; i < text.length; i += 512) {
                 res.write(`data: ${JSON.stringify(chunk({ content: text.slice(i, i + 512) }))}\n\n`);
             }
