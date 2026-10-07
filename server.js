@@ -1802,7 +1802,9 @@ async function handleRequestInner(systemText, userPrompt, toolDefs, onProgress, 
         if (parsed.toolCalls.length > 0) {
             malformedRounds = 0;
             proseRounds = 0;
-            const call = parsed.toolCalls[0];
+            // Find the first submit call, if any; otherwise use the first tool call.
+            const submitCall = parsed.toolCalls.find(c => c && ['submit_answer','submit_message','task_complete','done'].includes(c.toolName));
+            const call = submitCall ?? parsed.toolCalls[0];
             // The model's intent message rides ahead of the tool call — the
             // client sees "what I'm about to do" before the 🔧 line.
             if (parsed.prose) {
