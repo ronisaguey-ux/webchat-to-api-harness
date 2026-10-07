@@ -2958,8 +2958,13 @@ app.post('/v1/chat/completions', async (req, res) => {
         const text = await enqueue(() =>
             handleRequest(systemText, prompt, toolDefs, wantsStream ? streamProgress : undefined, undefined, turnOpts)
         );
-        if (turnOpts.threadReset) res.set('X-Harness-Thread-Reset', '1');
-        res.set('X-Harness-Usage-Estimated', 'chars/4');
+        // Headers can only be set before the body starts. On the streaming path they were
+        // already flushed before the turn (live progress), so setting them here threw
+        // ERR_HTTP_HEADERS_SENT. Guard both — a non-streaming caller still gets them.
+        if (!res.headersSent) {
+            if (turnOpts.threadReset) res.set('X-Harness-Thread-Reset', '1');
+            res.set('X-Harness-Usage-Estimated', 'chars/4');
+        }
 
         // 09-13: the webchat can answer the throttle notice as its REPLY (a 200
         // with the text). Detect it, start the cooldown, and surface a 429 so the
@@ -2970,6 +2975,12 @@ app.post('/v1/chat/completions', async (req, res) => {
                 config.rateLimitCooldownSeconds,
             );
             console.log(`🛑 webchat rate limit — cooling this account ${seconds}s`);
+            // On the streaming path the headers are already out, so a 429 cannot be sent;
+            // the cooldown is still recorded and the stream is closed below.
+            if (res.headersSent || res.writableEnded || res.destroyed) {
+                if (!res.writableEnded && !res.destroyed) { try { res.write('data: [DONE]\n\n'); } catch (_) {} res.end(); }
+                return;
+            }
             res.set('Retry-After', String(seconds));
             return res.status(429).json({
                 error: {
@@ -3014,6 +3025,15 @@ app.post('/v1/chat/completions', async (req, res) => {
         if (error instanceof HarnessIncomplete) {
             console.log(`⛔ request incomplete (${error.outcome}) — returned as an API error, not an answer`);
             if (!res.headersSent && !res.writableEnded && !res.destroyed) return sendIncomplete(res, error, 'openai');
+            // The stream was opened before the turn (live progress), so an incomplete turn
+            // must CLOSE it here or the client's SSE parser waits forever for [DONE].
+            if (res.headersSent && !res.writableEnded && !res.destroyed) {
+                try {
+                    res.write('data: ' + JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] }) + '\n\n');
+                    res.write('data: [DONE]\n\n');
+                } catch (_) { /* socket already gone */ }
+                return res.end();
+            }
             return;
         }
         console.error('❌ Error:', error);
