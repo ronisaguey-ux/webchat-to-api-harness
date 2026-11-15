@@ -32,13 +32,13 @@ const MC = (() => {
     try { return require('../core/master_config'); } catch { return null; }
 })();
 
-export interface ToolLimit {
+interface ToolLimit {
     match: string;
     enforce: string;
     note: string;
 }
 
-export interface LimitVerdict {
+interface LimitVerdict {
     allowed: boolean;
     enforce?: string;
     pattern?: string;

@@ -16,12 +16,12 @@
 // branch; the cost of a wrong allow is a commit on main.
 
 /** One token from lex(): either a word or a separator. */
-export interface LexToken {
+interface LexToken {
     w?: string;
     sep?: string;
 }
 
-export interface DangerOptions {
+interface DangerOptions {
     windows?: boolean;
     windowsPatterns?: string[];
 }
