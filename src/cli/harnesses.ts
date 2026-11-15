@@ -28,14 +28,14 @@ import d = require('./daemon');
 //   manual — asks for EVERY tool call.
 //   auto   — asks only for RISKY tool calls; ordinary ones go through.
 //   yolo   — never asks.
-export interface HarnessMode {
+interface HarnessMode {
     id: string;
     label: string;
     blurb: string;
     risk: boolean;
 }
 
-export interface HarnessGate {
+interface HarnessGate {
     id: string;
     site?: string;
     label?: string;
@@ -43,7 +43,7 @@ export interface HarnessGate {
     connected?: boolean;
 }
 
-export interface HarnessDefinition {
+interface HarnessDefinition {
     id: string;
     label: string;
     bin: string;
@@ -55,7 +55,7 @@ export interface HarnessDefinition {
     modes: Record<string, string[]>;
 }
 
-export interface EnvOptions {
+interface EnvOptions {
     modelName?: string;
     hubPort?: number;
 }

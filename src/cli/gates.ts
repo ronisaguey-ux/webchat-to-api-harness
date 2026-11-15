@@ -25,7 +25,7 @@ import d = require('./daemon');
 // selectors: the owner's model is that generic launches an EMPTY browser, the user
 // logs in and navigates wherever they like, and the gate is whatever that tab is.
 // That is how an unlisted webchat gets supported without us knowing its DOM.
-export interface Site {
+interface Site {
     id: string;
     label: string;
     url: string;
@@ -33,7 +33,7 @@ export interface Site {
     generic?: boolean;
 }
 
-export interface Gate {
+interface Gate {
     id: string;
     label: string;
     site: string;
@@ -48,25 +48,25 @@ export interface Gate {
     [key: string]: unknown;
 }
 
-export interface Registry {
+interface Registry {
     gates: Gate[];
     active: string | null;
     error?: string;
 }
 
-export interface GateProbe {
+interface GateProbe {
     running: boolean;
     tabs: number;
     liveTabUrl: string | null;
 }
 
-export interface LiveState {
+interface LiveState {
     live: boolean;
     why: string;
     url: string | null;
 }
 
-export interface AddGateSpec {
+interface AddGateSpec {
     site?: string | null;
     label?: string | null;
     url?: string | null;
