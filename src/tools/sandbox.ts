@@ -35,13 +35,13 @@ import path = require('path');
 
 // Roots that make sense for the oculus work this harness drives. Override with
 // SANDBOX_ROOTS. These are the ONLY defaults baked in.
-export interface SandboxCheckOk {
+interface SandboxCheckOk {
     ok: true;
     path?: string;
     resolvedFromRoot?: string;
 }
 
-export interface SandboxCheckDenied {
+interface SandboxCheckDenied {
     ok: false;
     error: string;
     path?: string;
@@ -49,7 +49,7 @@ export interface SandboxCheckDenied {
     roots?: string[];
 }
 
-export type SandboxCheck = SandboxCheckOk | SandboxCheckDenied;
+type SandboxCheck = SandboxCheckOk | SandboxCheckDenied;
 
 const OCULUS_RELEVANT_ROOTS = [
     path.join(PATHS.workspaceRoot(), 'oculus'),
