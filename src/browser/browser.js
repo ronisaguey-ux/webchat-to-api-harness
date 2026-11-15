@@ -2092,15 +2092,65 @@ async function sendMessage(input, text) {
                         return false;
                     }, config.selectors.input);
                     if (stillThere) {
-                        console.log('🖱 prompt still in composer after the click — clicking the send button in-page');
-                        const clicked = await page.evaluate((sels) => {
+                        // 2026-11-15 (gemini through CDP on the acer, Chrome 151): measured
+                        // live — 5973 chars sat in the composer while the send button was
+                        // visible, enabled and 32px wide under aria-label "Send message".
+                        // Enter was ignored and the in-page el.click() below did nothing;
+                        // a trusted page.mouse.click on the button's centre, re-resolved at
+                        // the last moment, did send it (composer emptied, "Stop response"
+                        // appeared). So the retry resolves the button again — by selector
+                        // AND by aria-label, because the static selector list is not the
+                        // only way the new build names that control — clicks it with a real
+                        // mouse event, and only then falls back to an in-page click.
+                        console.log('🖱 prompt still in composer after the click — retrying the send button with a trusted click');
+                        const buttonPoint = () => page.evaluate((sels) => {
+                            const cands = [];
+                            for (const sel of sels) {
+                                try { for (const el of document.querySelectorAll(sel)) cands.push(el); } catch { /* one bad entry in the list */ }
+                            }
+                            for (const el of document.querySelectorAll('button[aria-label], [role="button"][aria-label]')) {
+                                if (/^send( message)?$/i.test((el.getAttribute('aria-label') || '').trim())) cands.push(el);
+                            }
+                            for (const el of cands) {
+                                const r = el.getBoundingClientRect();
+                                if (r.width <= 0 || r.height <= 0) continue;
+                                el.scrollIntoView({ block: 'center', inline: 'center' });
+                                const r2 = el.getBoundingClientRect();
+                                if (r2.width > 0 && r2.height > 0) return { x: r2.x + r2.width / 2, y: r2.y + r2.height / 2 };
+                            }
+                            return null;
+                        }, config.selectors.send);
+                        const composerHoldsText = () => page.evaluate((sels) => {
                             for (const sel of sels) {
                                 const el = document.querySelector(sel);
-                                if (el && el.getBoundingClientRect().width > 0) { el.click(); return true; }
+                                const t = el && ((el.value !== undefined && el.value) || el.innerText || el.textContent || '');
+                                if (t && t.trim().length > 0) return true;
                             }
                             return false;
-                        }, config.selectors.send);
-                        if (!clicked) console.log('⚠️ in-page send click found no button — falling through to Enter');
+                        }, config.selectors.input);
+                        let took = false;
+                        for (let retry = 0; retry < 2 && !took; retry++) {
+                            const point = await buttonPoint();
+                            if (point) {
+                                await page.mouse.click(point.x, point.y);
+                                await sleep(1500);
+                                took = !(await composerHoldsText());
+                            }
+                            if (took) break;
+                            const clicked = await page.evaluate((sels) => {
+                                for (const sel of sels) {
+                                    const el = document.querySelector(sel);
+                                    if (el && el.getBoundingClientRect().width > 0) { el.click(); return true; }
+                                }
+                                return false;
+                            }, config.selectors.send);
+                            if (clicked) {
+                                console.log('🖱 trusted click did not take — clicked the send button in-page');
+                                await sleep(1500);
+                                took = !(await composerHoldsText());
+                            }
+                        }
+                        if (!took) console.log('⚠️ both send clicks left the prompt in the composer — falling through to Enter');
                     }
                     return;
                 }
