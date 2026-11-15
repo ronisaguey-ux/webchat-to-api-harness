@@ -17,13 +17,13 @@ import path = require('path');
 const HOUR_MS = 3600 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-export interface SpendEntry {
+interface SpendEntry {
     ts: number;
     usd: number;
     what?: string;
 }
 
-export interface SpendCaps {
+interface SpendCaps {
     hourUsd: number;
     dayUsd: number;
 }
