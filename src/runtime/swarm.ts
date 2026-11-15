@@ -35,14 +35,14 @@ const gatesMod = safeRequire('../cli/gates') as GatesModule | null;
 
 const AGGREGATE = (): string => process.env.HARNESS_AGGREGATE_URL || 'http://127.0.0.1:8090';
 
-export interface Lane {
+interface Lane {
     id: string;
     alias: string;
     gatewayPort: number;
 }
 
 /** Body of a chat/health reply — parsed JSON is `unknown` until narrowed. */
-export interface HttpResult {
+interface HttpResult {
     ok: boolean;
     status?: number;
     headers?: http.IncomingHttpHeaders;
@@ -52,7 +52,7 @@ export interface HttpResult {
     cancelled?: boolean;
 }
 
-export interface TaskResult {
+interface TaskResult {
     lane: string;
     ok: boolean;
     elapsedMs: number;
@@ -63,14 +63,14 @@ export interface TaskResult {
     answer?: string;
 }
 
-export interface SwarmOptions {
+interface SwarmOptions {
     prompts?: string[];
     gates?: string[] | null;
     concurrency?: number;
     timeoutMs?: number;
 }
 
-export interface SwarmSummary {
+interface SwarmSummary {
     ran: number;
     results: Array<Record<string, unknown>>;
     error?: string;
@@ -81,7 +81,7 @@ export interface SwarmSummary {
     elapsedMs?: number;
 }
 
-export interface RaceSummary {
+interface RaceSummary {
     ok?: boolean;
     error?: string;
     winner: string | null;
