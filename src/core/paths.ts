@@ -35,7 +35,7 @@ function auditsPlans(): string {
 // Every path the harness writes to. Each is env-overridable, and each falls
 // back to a location derived from the workspace root rather than a hardcoded
 // absolute string.
-export interface HarnessPaths {
+interface HarnessPaths {
     workspaceRoot: () => string;
     auditsPlans: () => string;
     mainInboxFile: () => string;
