@@ -46,7 +46,7 @@ const PROTOCOL_VERSION = '2024-11-05';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-export interface HttpJsonResult {
+interface HttpJsonResult {
     ok: boolean;
     status?: number;
     body?: unknown;
@@ -129,7 +129,7 @@ interface PlatformModule {
 }
 
 /** One webchat gate as the registry stores it. */
-export interface GateRecord {
+interface GateRecord {
     id: string;
     gatewayPort: number;
     cdpPort?: number;
@@ -137,7 +137,7 @@ export interface GateRecord {
     [key: string]: unknown;
 }
 
-export interface GateProbe {
+interface GateProbe {
     live?: boolean;
     running?: boolean;
     tabs?: unknown;
@@ -146,7 +146,7 @@ export interface GateProbe {
     [key: string]: unknown;
 }
 
-export interface SiteRecord {
+interface SiteRecord {
     id: string;
     url?: string;
     label?: string;
@@ -165,12 +165,12 @@ interface GatesModule {
     remove: (id: unknown) => unknown;
 }
 
-export interface ResolvedSetting {
+interface ResolvedSetting {
     setting: { path: string; [key: string]: unknown };
     [key: string]: unknown;
 }
 
-export interface HarnessRecord {
+interface HarnessRecord {
     id: string;
     label?: string;
     note?: string;
@@ -178,7 +178,7 @@ export interface HarnessRecord {
     [key: string]: unknown;
 }
 
-export interface PrepareResult {
+interface PrepareResult {
     ok?: boolean;
     files?: string[];
     [key: string]: unknown;
@@ -289,12 +289,12 @@ function gatewayBase(gate: GateRecord | null): string {
     return 'http://127.0.0.1:' + port;
 }
 
-export interface ToolReply {
+interface ToolReply {
     content: Array<{ type: string; text: string }>;
     isError?: boolean;
 }
 
-export type ToolArgs = Record<string, unknown>;
+type ToolArgs = Record<string, unknown>;
 
 /** A tool argument as a string ('' when absent) — tool args arrive as untrusted JSON. */
 const asStr = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v));
@@ -316,7 +316,7 @@ function pick(value: unknown, ...keys: string[]): unknown {
 const asText = (s: unknown): ToolReply => ({ content: [{ type: 'text', text: typeof s === 'string' ? s : JSON.stringify(s, null, 2) }] });
 const asError = (s: unknown): ToolReply => ({ content: [{ type: 'text', text: typeof s === 'string' ? s : JSON.stringify(s, null, 2) }], isError: true });
 
-export interface McpToolDefinition {
+interface McpToolDefinition {
     name: string;
     description: string;
     inputSchema: Record<string, unknown>;
