@@ -73,7 +73,7 @@ function sentencesOf(text: unknown): string[] {
     return String(text || '').split(/(?<=[.!?])\s+|\n{2,}/).map((s) => s.trim()).filter(Boolean);
 }
 
-export interface SpiralEvidence {
+interface SpiralEvidence {
     kind: string;
     phrase: string;
     count: number;

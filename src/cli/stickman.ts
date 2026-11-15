@@ -73,7 +73,7 @@ function frameFor(pose: string, tick: number): string[] {
 // The character beside some lines of text. The text is what a person reads, so it keeps
 // the left edge and the character sits to its right; a bubble with nothing in it is
 // simply not drawn.
-export interface BesideOptions {
+interface BesideOptions {
     column?: number;
 }
 
@@ -106,12 +106,12 @@ function above(lines: string[] | null | undefined, pose: string = 'idle', tick: 
 // Redraw the SAME rows in place. `A.clear()` takes the whole screen, which is right for
 // a full screen and wrong mid-paragraph, so this moves the cursor back up over the block
 // it last drew instead.
-export interface Animator {
+interface Animator {
     step: (tick: number) => void;
     done: () => void;
 }
 
-export interface AnimatorTarget {
+interface AnimatorTarget {
     write: (text: string) => unknown;
 }
 
@@ -149,7 +149,7 @@ async function waveFor(A: AnimatorTarget, ms: number = 1400, intervalMs: number 
 // The character beside a block of text, centred against it. `beside` puts him at the TOP,
 // which looks wrong the moment the text is longer than he is: he ends up standing next to
 // the greeting and nothing else, and the rest of the paragraph runs on without him.
-export interface BesideRow {
+interface BesideRow {
     s: string;
     a: string;
 }
