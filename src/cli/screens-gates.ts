@@ -14,7 +14,7 @@
 import os = require('os');
 import path = require('path');
 
-export interface ScreensCtx {
+interface ScreensCtx {
     A: typeof import('./ansi');
     D: typeof import('./daemon');
     G: typeof import('./gates');

@@ -40,7 +40,7 @@ const memoryMod = (() => { try { return require('../src/runtime/memory'); } catc
 // itself from that list. The entries are generated rather than written out because a
 // hand-maintained catalogue is exactly what made the Tools section look empty: the model
 // had seventeen tools and the screen showed one switch.
-export interface SettingRow {
+interface SettingRow {
     path: string;
     label?: string;
     type?: string;
@@ -1011,7 +1011,7 @@ function display(setting: SettingRow, value: unknown): string {
         };
     }
 
-    export = {
+export = {
         SCHEMA, BY_PATH,
         getPath, setPath,
         parseEnvFile, setEnvVar, removeEnvVar,
