@@ -36,7 +36,7 @@ import { spawn, execFileSync } from 'child_process';
 // Ask the OS for a port nobody holds. Binding to 0 and reading back the assigned port is
 // the only reliable test: a "is this number taken" check races anything that binds between
 // the check and the use.
-export interface GatewayOptions {
+interface GatewayOptions {
     port?: number;
     cdpPort?: number;
     gate?: string;
@@ -46,7 +46,7 @@ export interface GatewayOptions {
     env?: Record<string, string | undefined>;
 }
 
-export interface StartResult {
+interface StartResult {
     started?: boolean;
     stopped?: boolean;
     pid?: number | null;
@@ -56,14 +56,14 @@ export interface StartResult {
     [key: string]: unknown;
 }
 
-export interface HttpProbe {
+interface HttpProbe {
     ok: boolean;
     status?: number;
     body?: string;
     error?: string;
 }
 
-export interface GatewayProbe {
+interface GatewayProbe {
     up: boolean;
     error?: string;
     httpStatus?: number;
@@ -72,12 +72,12 @@ export interface GatewayProbe {
     wedged?: boolean;
 }
 
-export interface CdpTarget {
+interface CdpTarget {
     url: string;
     [key: string]: unknown;
 }
 
-export interface CdpTargetList {
+interface CdpTargetList {
     ok: boolean;
     pages: CdpTarget[];
     error?: string;
@@ -711,7 +711,7 @@ function browserRunning(): number | null {
     return pid;
 }
 
-export interface LaunchBrowserOptions {
+interface LaunchBrowserOptions {
     cdpPort?: number;
     port?: number;
     profile?: string;
