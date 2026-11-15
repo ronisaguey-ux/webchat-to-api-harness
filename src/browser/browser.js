@@ -1106,6 +1106,19 @@ async function sendPrompt(prompt, toolDefinitions) {
         return process.env.TEST_FAKE_RESPONSE;
     }
 
+    // 2026-11-15 (owner): the signed-in Gemini build ignores every synthetic submit —
+    // Enter, an in-page el.click(), a trusted mouse click on "Send message", and a
+    // `?q=` prefill all leave the prompt sitting in the composer, with no chat RPC
+    // attempted and nothing thrown (measured on Chrome/151 over CDP). The page's own
+    // batchexecute RPC answers normally with the same cookies, so GEMINI_RPC_URL points
+    // this lane at a sidecar that speaks that RPC and the gateway's tool loop keeps a
+    // transport that actually commits. Unset the env and the browser path below runs
+    // exactly as before.
+    const geminiRpc = process.env.GEMINI_RPC_URL;
+    if (geminiRpc && /(^|\.)gemini\.google\.com$/.test(new URL(config.webchatUrl).host)) {
+        return await sendOverGeminiRpc(geminiRpc, prompt);
+    }
+
     // 08-14 WEDGE ROOT-CAUSE hard guard: an uncapped tool result once made the
     // prompt 6,197,724 chars — the tab choked and the gateway wedged on
     // "Waiting for response..." for hours. Never send anything this absurd:
@@ -1839,6 +1852,44 @@ async function typePrompt(text) {
 // fresh CDP attach: "Node is either not clickable or not an Element"). A page
 // RELOAD wipes the typed text entirely, so each retry re-checks the box and
 // re-types if it came back empty.
+// 2026-11-15: POST the composed prompt to the Gemini RPC sidecar and return its
+// text. Same contract as the browser path: the caller gets the model's reply or an
+// Error naming the reason, and the gateway's tool loop is none the wiser.
+async function sendOverGeminiRpc(base, prompt) {
+    const started = Date.now();
+    const timeoutMs = Math.max(60000, parseInt(process.env.HARD_CAP_MS, 10) || (config.timeout || 300000));
+    console.log(`\u{1F4E4} Sending prompt (${prompt.length} chars) over the gemini RPC sidecar`);
+    const res = await fetch(base.replace(/\/+$/, '') + '/generate', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ prompt, timeout_s: Math.ceil(timeoutMs / 1000) }),
+        signal: AbortSignal.timeout(timeoutMs + 15000),
+    });
+    const body = await res.text();
+    let parsed;
+    try {
+        parsed = JSON.parse(body);
+    } catch {
+        throw new Error(`gemini rpc: non-JSON reply (${res.status}): ${body.slice(0, 200)}`);
+    }
+    if (!res.ok || !parsed.text) {
+        throw new Error(`gemini rpc: ${res.status} ${parsed.error || 'no text'}${parsed.last_error ? ' \u2014 ' + parsed.last_error : ''}`);
+    }
+    console.log(`\u{1F4E5} Response received (${parsed.text.length} chars) via RPC in ${Date.now() - started}ms`);
+    return parsed.text;
+}
+
+// 2026-11-15: the RPC transport keeps the conversation on the sidecar (it is what
+// carries the tool loop's earlier rounds). A thread boundary has to clear it, the
+// same way the browser path opens a new tab conversation.
+async function resetGeminiRpcThread() {
+    const base = process.env.GEMINI_RPC_URL;
+    if (!base) return false;
+    const res = await fetch(base.replace(/\/+$/, '') + '/reset', { method: 'POST', signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`gemini rpc reset: ${res.status}`);
+    return true;
+}
+
 async function sendMessage(input, text) {
     // 08-12 23:30 HANDLE-FREE REWRITE: JSHandle-argument evaluates
     // (page.evaluate(fn, elementHandle)) HANG on this DeepSeek build — the
@@ -2129,6 +2180,22 @@ async function sendMessage(input, text) {
                             return false;
                         }, config.selectors.input);
                         let took = false;
+                        // 2026-11-15: on the signed-in Gemini Pro build the composer keeps
+                        // the text through BOTH a real mouse click on the send button and an
+                        // in-page el.click(). What does work, measured on the same tab, is:
+                        // focus the editor from JS, then press Enter — no mouse click in
+                        // between (a click on the composer's padding blurs the editor, and
+                        // the Enter that follows lands on the document). Try that first.
+                        await page.evaluate((sels) => {
+                            for (const sel of sels) {
+                                const el = document.querySelector(sel);
+                                if (el) { el.focus(); return; }
+                            }
+                        }, config.selectors.input);
+                        await sleep(400);
+                        await page.keyboard.press('Enter');
+                        await sleep(1500);
+                        took = !(await composerHoldsText());
                         for (let retry = 0; retry < 2 && !took; retry++) {
                             const point = await buttonPoint();
                             if (point) {
@@ -3972,6 +4039,7 @@ module.exports = {
     markShuttingDown,
     connectToWebchat,
     sendPrompt,
+    resetGeminiRpcThread,
     closeBrowser,
     getPage: () => page,
     probePage,

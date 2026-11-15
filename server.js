@@ -17,6 +17,7 @@ const browser = require('./src/browser/browser');
 const {
     initBrowser, connectToWebchat, sendPrompt, closeBrowser, getPage, probePage,
     buildFullPrompt, openNewChat, openNewChatAndSeed, getReqBodyChars, getAndClearThinkBuf,
+    resetGeminiRpcThread,
     resetTeeForHandoff, takeThreadSwap, browserAlive, markShuttingDown,
 } = browser;
 const { getToolDefinitions, getExecutableToolDefinitions, executeTool, parseToolCall, parseToolCalls, cleanProse } = require('./src/tools/tools');
@@ -507,6 +508,12 @@ async function maybeResetThreadAtBoundary(reason) {
     sendCount = 0;
     console.log(`🆕 opening a fresh chat (every ${NEW_CHAT_EVERY_SENDS} sends, at a request boundary${reason ? ` — ${reason}` : ''})`);
     try {
+        // The RPC transport has no tab to navigate: its conversation lives on the
+        // sidecar, so a boundary clears that instead (2026-11-15).
+        if (process.env.GEMINI_RPC_URL) {
+            await resetGeminiRpcThread();
+            return true;
+        }
         await openNewChat();
         return true;
     } catch (e) {
