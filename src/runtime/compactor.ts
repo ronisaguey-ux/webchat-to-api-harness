@@ -48,7 +48,7 @@ function truncateText(text: unknown, maxText: number): string {
     return `${s.slice(0, head)}\n… [tool-result compacted: ${dropped.toLocaleString('en-US')} characters dropped] …\n${s.slice(-tail)}`;
 }
 
-export interface CompactorLimits {
+interface CompactorLimits {
     maxText: number;
     maxItems: number;
     headItems: number;
