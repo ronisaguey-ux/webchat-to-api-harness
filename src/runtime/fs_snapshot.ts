@@ -15,7 +15,7 @@
 import fs = require('fs');
 import path = require('path');
 
-export interface SnapshotResult {
+interface SnapshotResult {
     files: Map<string, string>;
     truncated: boolean;
 }
