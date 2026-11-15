@@ -67,23 +67,23 @@ const bgGray = (s: unknown): string => sgr('100', s);
 // Both bounds are settings read from the same place as everything else, and the
 // defaults are "use what you have". The small default margin exists because a
 // 300-column line is genuinely hard to read — it is a setting, not a cap.
-export interface UiOptions {
+interface UiOptions {
     margin: number;
     maxWidth: number;
 }
 
-export interface BlockOptions {
+interface BlockOptions {
     center?: boolean;
     reserve?: number;
     width?: number;
 }
 
-export interface BoxBodyItem {
+interface BoxBodyItem {
     text?: string;
     align?: string;
 }
 
-export interface MenuOptions {
+interface MenuOptions {
     title?: string;
     footer?: string | string[];
     width?: number;
@@ -94,7 +94,7 @@ export interface MenuOptions {
     above?: string[] | (() => string[]);
 }
 
-export interface SelectItem {
+interface SelectItem {
     label: string;
     hint?: string;
     value?: unknown;
@@ -102,7 +102,7 @@ export interface SelectItem {
     on?: boolean;
 }
 
-export interface PromptOptions {
+interface PromptOptions {
     default?: string;
     mask?: boolean;
     hint?: string;
@@ -110,7 +110,7 @@ export interface PromptOptions {
     validate?: (value: string) => string | null | undefined;
 }
 
-export interface MenuItem {
+interface MenuItem {
     label?: string;
     value?: unknown;
     key?: string;
@@ -500,7 +500,7 @@ function splitKeys(s: string): string[] {
     return keys;
 }
 
-export interface DecodedKey {
+interface DecodedKey {
     name: string;
     char?: string;
     raw?: string;
@@ -760,7 +760,7 @@ async function prompt(label: string, opts: PromptOptions = {}): Promise<string |
 // rows, word-wise editing by line, a scrolling viewport so the frame is fixed
 // height, and a clear save/cancel key. Enter inserts a newline here (it does not
 // submit) because the value IS multi-line — Ctrl-S saves, Esc discards.
-export interface LongTextOptions extends PromptOptions {
+interface LongTextOptions extends PromptOptions {
     defaultValue?: string;
 }
 
