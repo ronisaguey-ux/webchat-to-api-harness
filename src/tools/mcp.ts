@@ -31,7 +31,7 @@ const DEFAULT_TIMEOUT_MS = parseInt(process.env.MCP_TIMEOUT_MS || '30000', 10);
 const DEFAULT_IDLE_MS = 5 * 60 * 1000;
 
 /** A server entry as it appears in harness.config.json -> mcp.servers[n]. */
-export interface McpServerSpec {
+interface McpServerSpec {
     name?: string;
     command?: string | string[];
     args?: string[];
@@ -44,7 +44,7 @@ export interface McpServerSpec {
     transport?: string;
 }
 
-export interface StdioSpec {
+interface StdioSpec {
     kind: 'stdio';
     command: string;
     args: string[];
@@ -52,23 +52,23 @@ export interface StdioSpec {
     cwd?: string;
 }
 
-export interface HttpSpec {
+interface HttpSpec {
     kind: 'http';
     url: string;
     headers: Record<string, string>;
 }
 
-export type TransportSpec = StdioSpec | HttpSpec;
+type TransportSpec = StdioSpec | HttpSpec;
 
 /** A tool as the MCP server advertises it (tools/list). */
-export interface McpToolInfo {
+interface McpToolInfo {
     name: string;
     description?: string;
     inputSchema?: unknown;
 }
 
 /** A tool as the gateway advertises it to the model, tagged for routing. */
-export interface McpExternalTool {
+interface McpExternalTool {
     name: string;
     category: string;
     description: string;
@@ -76,7 +76,7 @@ export interface McpExternalTool {
     _mcp: { server: string; tool: string };
 }
 
-export interface McpToolResult {
+interface McpToolResult {
     success: boolean;
     content?: string;
     error?: string;
@@ -99,7 +99,7 @@ interface PendingCall {
 }
 
 /** What both transports expose; the pool only needs this much. */
-export interface McpTransport {
+interface McpTransport {
     start: () => Promise<void>;
     send: (method: string, params: unknown) => Promise<unknown>;
     notify: (method: string, params: unknown) => void;
