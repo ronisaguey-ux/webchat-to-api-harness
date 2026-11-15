@@ -130,10 +130,10 @@ const test = (pats: RegExp[], s: string): RegExp | undefined => pats.find((p: Re
  * @param {{message?: string, name?: string, retryable?: boolean, httpStatus?: number}} err
  * @returns {LaneClass}
  */
-export type LaneClass = 'rate' | 'auth' | 'blocked' | 'input' | 'transient' | 'empty' | 'context' | 'error' | 'ok';
+type LaneClass = 'rate' | 'auth' | 'blocked' | 'input' | 'transient' | 'empty' | 'context' | 'error' | 'ok';
 
 /** The failure shape classifyError accepts: an Error, or a tagged stall from browser.js. */
-export interface LaneError {
+interface LaneError {
     message?: string;
     name?: string;
     retryable?: boolean;
