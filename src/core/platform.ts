@@ -60,7 +60,7 @@ function isLinux(): boolean { return current() === LINUX; }
 // (PowerShell is deliberately NOT the default: `cmd` accepts the commands models
 // actually emit, and a PowerShell parser turns a stray `&&` or `2>&1` into a hard error
 // that reads like the tool is broken).
-export interface ShellSpec {
+interface ShellSpec {
     cmd: string;
     args: (script: string) => string[];
     stdinArgs: string[] | null;
