@@ -36,7 +36,7 @@ function isCode(file: unknown): boolean {
 }
 
 /** Lines of `after` that are placeholders and were not in `before`. */
-export interface SlopFinding {
+interface SlopFinding {
     line: number;
     rule: string;
     text: string;
