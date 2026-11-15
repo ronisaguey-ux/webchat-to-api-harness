@@ -27,7 +27,7 @@ if (!id) process.exit(2);
 
 const job = sub.readJob(id);
 if (!job) process.exit(3);
-const jobRecord: sub.SubagentJob = job;
+const jobRecord = job;
 
 function fail(message: unknown): never {
     const text = String(message);
