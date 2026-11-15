@@ -24,7 +24,7 @@ import { spawn } from 'child_process';
 import PATHS = require('../core/paths');
 
 /** One background subagent job, as persisted to state/subagents/<id>.json. */
-export interface SubagentJob {
+interface SubagentJob {
     id: string;
     label: string;
     gate?: string;
@@ -42,7 +42,7 @@ export interface SubagentJob {
     preview?: string;
 }
 
-export interface SpawnJobOptions {
+interface SpawnJobOptions {
     prompt: string;
     gate?: string;
     label?: string;
