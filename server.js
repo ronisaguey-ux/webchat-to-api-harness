@@ -273,8 +273,11 @@ const MIN_SEND_INTERVAL_MS = parseInt(process.env.MIN_SEND_INTERVAL_MS || '6000'
 // never repeating, not from it being enormous — and a person replying in a chat waits
 // seconds, not a minute. Raise the pair if you want more padding; set both to 0 to
 // remove the random gap entirely (MIN_SEND_INTERVAL_MS still spaces the sends).
-const SEND_GAP_MIN_MS = parseInt(process.env.SEND_GAP_MIN_MS || '3000', 10);
-const SEND_GAP_MAX_MS = parseInt(process.env.SEND_GAP_MAX_MS || '6000', 10);
+// 2026-11-15 (owner): "have the send delay interval be in between 5-30s" — the
+// default pair is now 5s-30s for EVERY lane, not 3s-6s on DeepSeek only. The gap is
+// still drawn fresh per send, so the cadence never repeats.
+const SEND_GAP_MIN_MS = parseInt(process.env.SEND_GAP_MIN_MS || '5000', 10);
+const SEND_GAP_MAX_MS = parseInt(process.env.SEND_GAP_MAX_MS || '30000', 10);
 function nextSendGapMs() {
     const lo = Math.max(0, Math.min(SEND_GAP_MIN_MS, SEND_GAP_MAX_MS));
     const hi = Math.max(lo, SEND_GAP_MAX_MS);
@@ -620,15 +623,14 @@ async function countedSend(msg, defs) {
             return Math.max(0, prev + MIN_SEND_INTERVAL_MS - Date.now());
         } catch { return 0; }
     })();
-    // 09-12: the RANDOM gap is a DeepSeek anti-ban measure (owner rule: "to make it seem
-    // less botted"). Its range is SEND_GAP_MIN_MS/MAX (3-6s by default, editable in the
-    // CLI settings). Gemini is a different account on a
-    // different host and needs no such padding — applying it there only added up
-    // to 80s to every gemini send on top of its own latency, which is what made
-    // the engine's lane budget expire (measured: `gemini failed (timeout after
-    // 200s)` while the gateway was still generating). Keep the single-thread
-    // mutex for gemini; drop the random padding.
-    const gap = usesDeepSeek() ? nextSendGapMs() : 0;
+    // 09-12: the RANDOM gap is an anti-bot measure (owner rule: "to make it seem less
+    // botted"). 2026-11-15 (owner): it applies to EVERY lane now, range 5s-30s, so a
+    // gemini send is paced like a person replying rather than instantly. The trade is
+    // explicit: a long tool loop pays several 5-30s gaps, and the engine's lane budget
+    // must be wide enough to absorb them (measured before: gemini timed out at 200s
+    // while the tab was still generating). Timer pressure is the client's problem, not
+    // a reason to send bursts at the account.
+    const gap = nextSendGapMs();
     const waitMs = Math.max(0, lastSendAt + gap - Date.now(), sharedWaitMs);
     if (waitMs > 0) {
         console.log(`⏱ send gate: waiting ${waitMs}ms (random ${gap}ms gap this send, per ACCOUNT ${WEBCHAT_ACCOUNT} — the DS lanes are separate accounts)`);
