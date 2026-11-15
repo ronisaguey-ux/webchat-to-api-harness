@@ -22,34 +22,34 @@
 
 import fs = require('fs');
 
-export interface JevQuestion {
+interface JevQuestion {
     type: 'choice' | 'score' | 'noul' | string;
     instructions?: string;
     criteria?: Record<string, unknown> | unknown[];
 }
 
-export interface JevAnswer {
+interface JevAnswer {
     choice?: string;
     noul?: number;
     score?: number;
     [key: string]: unknown;
 }
 
-export interface JevFail {
+interface JevFail {
     ok: false;
     reason: string;
 }
 
-export interface JevOk {
+interface JevOk {
     ok: true;
     answers: Record<string, JevAnswer>;
     usage: unknown;
     raw: unknown;
 }
 
-export type JevResult = JevFail | JevOk;
+type JevResult = JevFail | JevOk;
 
-export interface JevReplyVerdict {
+interface JevReplyVerdict {
     ok: boolean;
     usable: boolean | null;
     reason: string;
