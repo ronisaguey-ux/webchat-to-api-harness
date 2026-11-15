@@ -35,7 +35,7 @@
 //   kind      — chip | toggle | select
 //   default   — state the harness leaves it in when the id does not mention it
 //   requiresNewChat — the control only applies to a fresh conversation
-export interface WebchatToggle {
+interface WebchatToggle {
     id: string;
     label: string;
     ui: string;
@@ -44,13 +44,13 @@ export interface WebchatToggle {
     requiresNewChat: boolean;
 }
 
-export interface WebchatModelEntry {
+interface WebchatModelEntry {
     id: string;
     label: string;
     ui: string;
 }
 
-export interface WebchatSite {
+interface WebchatSite {
     label: string;
     verified: string | null;
     note: string;
@@ -58,7 +58,7 @@ export interface WebchatSite {
     models?: WebchatModelEntry[];
 }
 
-export interface ParsedModelId {
+interface ParsedModelId {
     site: string | null;
     unknownSite?: string;
     base: string | null;
