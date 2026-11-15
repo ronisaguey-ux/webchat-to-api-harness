@@ -35,7 +35,7 @@ interface GatesModule {
     [key: string]: unknown;
 }
 
-export interface GateRecord {
+interface GateRecord {
     id: string;
     gatewayPort?: number;
     cdpPort?: number;
@@ -115,12 +115,12 @@ const harnessesMod = safeRequireTyped<HarnessesModule>('../cli/harnesses');
 const launchMod = safeRequireTyped<LaunchModule>('../cli/launchconfig');
 const PATHS = safeRequireTyped<PathsModule>('../core/paths');
 
-export interface ToolReply {
+interface ToolReply {
     content: Array<{ type: string; text: string }>;
     isError?: boolean;
 }
 
-export type ToolArgs = Record<string, unknown>;
+type ToolArgs = Record<string, unknown>;
 
 /** A tool argument as a string ('' when absent) — args arrive as untrusted JSON. */
 const asStr = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v));
@@ -146,7 +146,7 @@ const N = (description: string): { type: string; description: string } => ({ typ
 const asText = (s: unknown): ToolReply => ({ content: [{ type: 'text', text: typeof s === 'string' ? s : JSON.stringify(s, null, 2) }] });
 const asError = (s: unknown): ToolReply => ({ content: [{ type: 'text', text: typeof s === 'string' ? s : JSON.stringify(s, null, 2) }], isError: true });
 
-export interface McpToolDefinition {
+interface McpToolDefinition {
     name: string;
     description: string;
     inputSchema: Record<string, unknown>;
@@ -168,7 +168,7 @@ function tool(
     };
 }
 
-export interface HttpJsonResult {
+interface HttpJsonResult {
     ok: boolean;
     status?: number;
     body?: unknown;
