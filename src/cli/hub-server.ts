@@ -11,7 +11,8 @@
 
 import G = require('./gates');
 import models = require('../models/webchat-models');
-import { createHub } from './hub';
+import hubMod = require('./hub');
+const { createHub } = hubMod;
 
 const port = Number(process.env.HUB_PORT);
 if (!port) {

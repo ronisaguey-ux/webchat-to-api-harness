@@ -27,24 +27,24 @@
 
 import http = require('http');
 
-export interface HubGate {
+interface HubGate {
     id: string;
     site?: string;
     gatewayPort?: number;
 }
 
-export interface HubModels {
+interface HubModels {
     parse: (id: string) => { site?: string | null } | null;
     modelIdsFor: (site: string) => string[];
 }
 
-export interface HubOptions {
+interface HubOptions {
     readGates?: () => HubGate[];
     models: HubModels;
     log?: (message: string) => void;
 }
 
-export interface HubTarget {
+interface HubTarget {
     url?: string;
     site?: string;
     error?: string;
