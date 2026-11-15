@@ -23,7 +23,7 @@ import d = require('./daemon');
 // the generated opencode.json landed in ~ where opencode merges it with the user's
 // OWN global config, and the agent then started on a paid provider while the harness
 // sat unused. One private folder per install, created on demand.
-export interface LaunchConfig {
+interface LaunchConfig {
     gates: string[];
     harnesses: string[];
     mode: string;
@@ -33,7 +33,7 @@ export interface LaunchConfig {
     error?: string;
 }
 
-export interface ValidationResult {
+interface ValidationResult {
     ok: boolean;
     problems: string[];
 }
