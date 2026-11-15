@@ -24,7 +24,7 @@ function jsonPath(p: unknown, platform: string): string {
     return platform === 'windows' ? String(p).replace(/\\/g, '\\\\') : String(p);
 }
 
-export interface McpSetupOptions {
+interface McpSetupOptions {
     platform?: string;
     serverPath?: string;
     toolCount?: number | string;
