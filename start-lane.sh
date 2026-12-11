@@ -12,8 +12,8 @@ if ! curl -sf --max-time 3 http://127.0.0.1:9223/json/version >/dev/null; then
   sleep 4
 fi
 # GIT_ROOT = repo the lane model's tools operate on (shannon scan target).
-# helpotron scan defaults; T2B scan: GIT_ROOT=/home/roni/Roni_workspace/t2b bash start-lane.sh
-export GIT_ROOT="${GIT_ROOT:-/home/roni/Roni_workspace/helpotron}"
+# helpotron scan defaults; T2B scan: GIT_ROOT=/home/roni/Roni_workspace/security/audits/t2b bash start-lane.sh
+export GIT_ROOT="${GIT_ROOT:-/home/roni/Roni_workspace/projects/helpotron/app/helpotron}"
 # WS_SHANNON_DIR = host dir of the scan workspace .shannon (container path
 # /repos/<repo>/.shannon overlays it). Set per scan, e.g.:
 #   WS_SHANNON_DIR=/home/roni-saguey/.shannon/workspaces/<workspace>/.shannon
