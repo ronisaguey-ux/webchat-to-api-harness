@@ -1,6 +1,6 @@
 # Webchat-to-API Converter
 
-**Note:** This harness is best used with DeepSeek webchat (chat.deepseek.com). It is the primary target and most thoroughly tested.
+**Note:** This repo is not currently maintained anymore, things may not work as advertised, file an issue or a pr for any requested changes
 
 An OpenAI- **and** Anthropic-compatible API backed by a real webchat tab
 (DeepSeek, ChatGPT, Claude.ai, …) driven with Puppeteer. Lets any agentic
