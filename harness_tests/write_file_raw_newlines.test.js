@@ -64,7 +64,7 @@ test('a nested params envelope is repaired the same way', () => {
 
 test('a real multi-line source file round-trips', () => {
     // The actual file the lane was rewriting when this was found.
-    const real = '/home/roni/Roni_workspace/helpotron/web/src/components/DataLakeView.jsx';
+    const real = '/home/roni/Roni_workspace/projects/helpotron/app/helpotron/web/src/components/DataLakeView.jsx';
     if (!fs.existsSync(real)) return;   // absent on a fresh clone — not a failure
     const content = fs.readFileSync(real, 'utf-8');
     const reply = '💬 I am going to update the file.\n\n```json\n'
