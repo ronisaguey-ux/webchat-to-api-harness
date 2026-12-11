@@ -802,7 +802,7 @@ const TOOL_DEFINITIONS = [
         handler: async (args) => {
             // ── Where do the sibling repos live? ─────────────────────────────────
             // Measured on this box (WORKSPACE_ROOT unset in every running gateway):
-            //   PATHS.workspaceRoot()        = /home/roni/Roni_workspace/webchat_worker
+            //   PATHS.workspaceRoot()        = /home/roni/Roni_workspace/security/webchat/webchat_worker
             //   path.dirname(workspaceRoot()) = /home/roni/Roni_workspace   <- the repos
             // so the repos sit ONE LEVEL ABOVE the workspace root. But the layout
             // legitimately differs when WORKSPACE_ROOT is set to the repo root
@@ -810,7 +810,7 @@ const TOOL_DEFINITIONS = [
             //
             // Both have been hardcoded in turn — 06d8907 assumed workspaceRoot()
             // was the repo root and every path missed with
-            // "fatal: cannot change to '/home/roni/Roni_workspace/webchat_worker/oculus'".
+            // "fatal: cannot change to '/home/roni/Roni_workspace/security/oculus'".
             // Resolve per repo against the candidate roots and take the first that
             // actually exists, instead of betting on one of the two layouts.
             //
