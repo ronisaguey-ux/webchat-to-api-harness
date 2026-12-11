@@ -1,7 +1,7 @@
 'use strict';
 //
 // compactor.js — tool-result compaction for the harness, ported from the owner's
-// tool-call-compactor (/home/roni/Roni_workspace/tool-call-compactor, src/compress.js).
+// tool-call-compactor (/home/roni/Roni_workspace/infra/condoms/tool-call-compactor, src/compress.js).
 //
 // The harness cannot import that module: it is ESM, carries the MCP SDK, and the
 // harness has a hard "no new dependency, no build step" rule. So the two rules that

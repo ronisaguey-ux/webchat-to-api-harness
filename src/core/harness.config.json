@@ -283,8 +283,8 @@
   "network": {
     "blockedUrlsExtra": [],
     "sandboxRoots": [
-      "/home/roni/Roni_workspace/oculus",
-      "/home/roni/Roni_workspace/audits_plans",
+      "/home/roni/Roni_workspace/security/oculus",
+      "/home/roni/Roni_workspace/security/audits/plans/audits_plans",
       "/tmp/opencode"
     ]
   },
