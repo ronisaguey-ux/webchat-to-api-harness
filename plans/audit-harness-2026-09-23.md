@@ -1,6 +1,6 @@
 # Harness audit — 2026-09-23 (agent 9 of 10)
 
-Repo: `/home/roni/Roni_workspace/webchat_worker/harness` · branch `main` @ `2deab51`, clean, pushed.
+Repo: `/home/roni/Roni_workspace/security/webchat/webchat_worker/harness` · branch `main` @ `2deab51`, clean, pushed.
 Scope: the webchat-to-API gateway (server.js/browser.js/tools.js), the `webchat` CLI/TUI (cli/*, bin/*), and config resolution (config.js/master_config.js).
 Live evidence: gateway running on `127.0.0.1:8081`; `/health` answered
 `{"ok":false,"browserAlive":false,"wedged":false,"outstandingMs":0,"wedgeThresholdMs":2700000}` (HTTP 503).
@@ -129,7 +129,7 @@ Live evidence: gateway running on `127.0.0.1:8081`; `/health` answered
   boot warning (the only "warning" is a one-line `server.js:2505` when a token *is* set).
 - **Chrome profile (live cookies) is git-ignored and never tracked.** `.webchat/` is ignored
   (`.gitignore:75`), verified `git check-ignore -v .webchat/chrome-profile` → exit 0. The live
-  profile is actually at `/home/roni/Roni_workspace/webchat_worker/chrome-profile` — the PARENT of
+  profile is actually at `/home/roni/Roni_workspace/security/webchat/webchat_worker/chrome-profile` — the PARENT of
   the clone, entirely outside the repo, so it is not even subject to gitignore. The in-repo
   `.webchat/` is empty (0 files). `git log --all --diff-filter=A --name-only` for
   `.webchat/chrome-profile/*` and `chrome-profile/*` returns nothing.
@@ -275,9 +275,9 @@ Live evidence: gateway running on `127.0.0.1:8081`; `/health` answered
 
 - **Two config files confirmed, and they differ.** In-clone template
   `harness/harness.config.json` (tracked; `server.port: 8080`, `limits.timeoutMs: 1800000`) vs
-  LIVE `/home/roni/Roni_workspace/webchat_worker/harness.config.json` (`modelName: gemini-webchat`,
+  LIVE `/home/roni/Roni_workspace/security/webchat/webchat_worker/harness.config.json` (`modelName: gemini-webchat`,
   `limits.timeoutMs: 900000` at live line 177, gemini quirks + `emptyGraceMs: 600000`, scoped
-  sandbox roots). `harness/.env:13` `HARNESS_CONFIG=/home/roni/Roni_workspace/webchat_worker/harness.config.json`
+  sandbox roots). `harness/.env:13` `HARNESS_CONFIG=/home/roni/Roni_workspace/security/webchat/webchat_worker/harness.config.json`
   points at the live file. The wedge threshold confirms it: live `/health` returned
   `wedgeThresholdMs:2700000` = `900000 × 3`, matching the LIVE timeout, not the template's.
 - **Resolution order matches across both loaders.** `master_config.js:18` reads
